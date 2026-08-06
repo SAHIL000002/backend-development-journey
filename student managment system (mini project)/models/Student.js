@@ -23,7 +23,7 @@ const studentSchema = new mongoose.Schema(
     gender: {
       type: String,
       required: true,
-      enum: ["male", "female", "other"],
+      enum: ["Male", "Female", "Other"],
     },
     branch: {
       type: String,
