@@ -53,4 +53,53 @@ const getStudentById = async (req, res) => {
   }
 };
 
-module.exports = { createStudent, getAllStudents, getStudentById };
+const updateStudent = async (req, res) => {
+  try {
+    const student = await Student.findByIdAndUpdate(req.params.id, req.body);
+    if (!student) {
+      return res.status(400).json({
+        success: false,
+        message: "student not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "student updated successfully",
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+const deleteStudent = async (req, res) => {
+  try {
+    const student = await Student.findByIdAndDelete(req.params.id);
+    if (!student) {
+      return res.status(400).json({
+        success: false,
+        message: "student not found",
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "student deleted successfully",
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+module.exports = {
+  createStudent,
+  getAllStudents,
+  getStudentById,
+  updateStudent,
+  deleteStudent
+};
