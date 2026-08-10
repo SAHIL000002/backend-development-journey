@@ -18,8 +18,24 @@ const createStudent = async (req, res) => {
 
 const getAllStudents = async (req, res) => {
   try {
-    const { search, branch, semester, minMarks, maxMarks } = req.query;
+    const {
+      search,
+      branch,
+      semester,
+      minMarks,
+      maxMarks,
+      sort,
+      page,
+      limit,
+    } = req.query;
+
+    // -------------------------
+    // 1. Build Query
+    // -------------------------
+
     let query = {};
+
+    // Search
     if (search) {
       query.$or = [
         {
@@ -37,16 +53,20 @@ const getAllStudents = async (req, res) => {
       ];
     }
 
+    // Branch filter
     if (branch) {
       query.branch = branch;
     }
 
+    // Semester filter
     if (semester) {
       query.semester = Number(semester);
     }
 
+    // Marks filter
     if (minMarks || maxMarks) {
       query.marks = {};
+
       if (minMarks) {
         query.marks.$gte = Number(minMarks);
       }
@@ -56,16 +76,64 @@ const getAllStudents = async (req, res) => {
       }
     }
 
-    const students = await Student.find(query);
+    // -------------------------
+    // 2. Sorting
+    // -------------------------
+
+    let sortOption = {};
+
+    if (sort) {
+      if (sort.startsWith("-")) {
+        sortOption[sort.substring(1)] = -1;
+      } else {
+        sortOption[sort] = 1;
+      }
+    }
+
+    // -------------------------
+    // 3. Pagination
+    // -------------------------
+
+    const currentPage = Number(page) || 1;
+    const itemsPerPage = Number(limit) || 10;
+
+    const skip = (currentPage - 1) * itemsPerPage;
+
+    // -------------------------
+    // 4. Database Query
+    // -------------------------
+
+    const students = await Student.find(query)
+      .sort(sortOption)
+      .skip(skip)
+      .limit(itemsPerPage);
+
+    // -------------------------
+    // 5. Count
+    // -------------------------
+
     const totalStudents = await Student.countDocuments(query);
+
+    const totalPages = Math.ceil(
+      totalStudents / itemsPerPage
+    );
+
+    // -------------------------
+    // 6. Response
+    // -------------------------
+
     res.status(200).json({
       success: true,
       totalStudents,
+      currentPage,
+      itemsPerPage,
+      totalPages,
       data: students,
     });
+
   } catch (error) {
     res.status(400).json({
-      status: false,
+      success: false,
       message: error.message,
     });
   }
