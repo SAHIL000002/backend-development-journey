@@ -18,7 +18,7 @@ const createStudent = async (req, res) => {
 
 const getAllStudents = async (req, res) => {
   try {
-    const { search } = req.query;
+    const { search, branch, semester, minMarks, maxMarks } = req.query;
     let query = {};
     if (search) {
       query.$or = [
@@ -36,6 +36,26 @@ const getAllStudents = async (req, res) => {
         },
       ];
     }
+
+    if (branch) {
+      query.branch = branch;
+    }
+
+    if (semester) {
+      query.semester = Number(semester);
+    }
+
+    if (minMarks || maxMarks) {
+      query.marks = {};
+      if (minMarks) {
+        query.marks.$gte = Number(minMarks);
+      }
+
+      if (maxMarks) {
+        query.marks.$lte = Number(maxMarks);
+      }
+    }
+
     const students = await Student.find(query);
     const totalStudents = await Student.countDocuments(query);
     res.status(200).json({
