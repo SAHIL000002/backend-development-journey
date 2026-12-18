@@ -1,6 +1,6 @@
 // module patterns
 
-// ,odule pattern ek desiggn pattern hota hai jisme apna code ek self executingg functiion (IIFE) ke andr likhte hai , taki variables and functions private rahe.
+// module pattern ek design pattern hota hai jisme apna code ek self executingg functiion (IIFE) ke andr likhte hai , taki variables and functions private rahe.
 
 // eske andar se hum sirf cheezein return karte hai jo bahar use karni ho .
 
@@ -10,6 +10,7 @@ let Bank = (function () {
   let balance = 15000;
 
   function checkbslance() {
+
     console.log(balance);
   }
 
@@ -26,6 +27,7 @@ let Bank = (function () {
   return {checkbslance , setbalance , withdraw};
 
 })();
+
 
 
 Bank.withdraw(5000);
